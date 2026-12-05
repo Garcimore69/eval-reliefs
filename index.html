@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf6">
+<title>Évaluation – Les reliefs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Playpen+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cahier d'écolier, calme et encourageant
+   IDEA: une page de cahier Seyès avec la marge rouge
+   PICTURE: les photos de paysages sont le cœur de la partie 2
+   COLOUR/TYPE: papier blanc, encre bleue, marge rouge ; Andika (lecture) + Playpen Sans (titres)
+   LAYOUT: une colonne, banque d'étiquettes collée en bas de l'écran */
+:root{--paper:#fbfaf6;--ink:#1d2b4f;--blue:#2450a8;--red:#d4473d;--line:#dfe6f3;--ok:#1f8a4c;--okbg:#e3f5ea;--ko:#c8372d;--kobg:#fde8e6;--sel:#ffd84d;--muted:#5b6680}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Andika,"Trebuchet MS",sans-serif;overflow-x:clip;
+ background-image:linear-gradient(90deg,transparent 22px,var(--red) 22px,var(--red) 24px,transparent 24px),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+h1,h2,h3{font-family:"Playpen Sans",Andika,sans-serif;line-height:1.15;color:var(--blue);margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 150px 36px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{padding:8px 0 18px}
+header h1{font-size:clamp(30px,8vw,44px)}
+header p{margin:8px 0 0;color:var(--muted)}
+.name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.name label{font-weight:700}
+.name input{font:inherit;font-size:18px;padding:10px 12px;border:2px solid #c9d3e6;border-radius:12px;background:#fff;color:var(--ink);flex:1;min-width:180px}
+.name input:focus{outline:3px solid var(--sel);border-color:var(--blue)}
+.how{background:#fff;border:2px dashed #c9d3e6;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:16px}
+.how b{color:var(--red)}
+</style>
+<header>
+ <h1>Les reliefs</h1>
+ <p>Évaluation de géographie – CM2</p>
+ <div class="name"><label for="eleve">Prénom :</label><input id="eleve" autocomplete="off" placeholder="Écris ton prénom"></div>
+ <div class="how">Comment répondre : <b>touche un trou</b> (il devient jaune), puis <b>touche le bon mot</b> en bas de l'écran. Pour changer d'avis, touche à nouveau le mot placé : il retourne dans la liste.</div>
+</header>
+
+<style>
+.part{margin-top:26px}
+.part>h2{font-size:clamp(24px,6vw,32px);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.part>h2 small{font:700 15px Andika,sans-serif;color:var(--red)}
+.group{margin-top:22px}
+.group h3{font-size:20px;color:var(--red);margin-bottom:8px}
+.def{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:44px;padding:4px 12px;margin:0 2px;vertical-align:middle;
+ border:2px dashed #9fb0d4;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;font-size:18px;transition:background .15s,border-color .15s}
+.slot:empty::before{content:"…";color:#9fb0d4}
+.slot.filled{border-style:solid;border-color:var(--blue);background:#eef3ff}
+.slot.active{border-color:#e0a800;background:#fff6c7;box-shadow:0 0 0 3px var(--sel)}
+.slot.good{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.slot.bad{border-color:var(--ko);background:var(--kobg);color:var(--ko);text-decoration:line-through}
+.fix{display:none;margin-left:6px;color:var(--ok);font-weight:700}
+.done .fix{display:inline}
+</style>
+<section class="part" id="p1">
+ <h2>Partie 1 : les définitions <small id="c1"></small></h2>
+ <div id="groups"></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #d8deea,0 6px 18px rgba(29,43,79,.08);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:#e9edf5}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .num{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font:700 15px Andika,sans-serif;border-radius:999px;padding:2px 10px}
+.ph .err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:15px;color:var(--muted)}
+.ph.broken .err{display:flex}
+.card .slot{margin:10px;min-height:50px;width:calc(100% - 20px)}
+.card .fix{margin:-4px 12px 10px;text-align:center}
+.done .card .fix{display:block}
+.credit{display:none;font-size:13px;margin:0 12px 10px;color:var(--muted)}
+.credit a{color:var(--muted)}
+.done .credit{display:block}
+</style>
+<section class="part" id="p2">
+ <h2>Partie 2 : les paysages <small id="c2"></small></h2>
+ <p style="margin:6px 0 0">Place le bon nom sous chaque photo.</p>
+ <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.finish{margin-top:30px;text-align:center}
+.big{background:var(--red);color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:20px;font-weight:700;min-height:52px;box-shadow:0 3px 0 #9e2f27}
+.big:active{transform:translateY(2px);box-shadow:0 1px 0 #9e2f27}
+.big:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.warn{display:none;margin:14px auto 0;max-width:520px;background:#fff6c7;border:2px solid #e0a800;border-radius:14px;padding:12px 14px}
+.warn.on{display:block}
+.warn .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.ghost{background:#fff;color:var(--ink);border:2px solid #c9d3e6;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:700}
+#result{display:none;margin-top:26px;background:#fff;border-radius:18px;padding:20px;border:3px solid var(--blue);text-align:center}
+#result.on{display:block}
+#result .score{font:700 clamp(44px,13vw,64px)/1 "Playpen Sans",sans-serif;color:var(--blue);margin:8px 0}
+#result .sub{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#result .sub span{background:#eef3ff;border-radius:999px;padding:4px 14px;font-weight:700}
+#result p{margin:12px 0 0}
+</style>
+<div class="finish" id="finish">
+ <button class="big" id="check">J'ai fini, je corrige</button>
+ <div class="warn" id="warn"><span id="warnTxt"></span>
+  <div class="row"><button class="ghost" id="back">Je continue</button><button class="big" id="force">Corriger quand même</button></div>
+ </div>
+</div>
+<div id="result" aria-live="polite"></div>
+
+</div>
+
+<style>
+.bank{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(251,250,246,.97);border-top:3px solid var(--blue);box-shadow:0 -6px 18px rgba(29,43,79,.12);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.bank .t{font:700 14px Andika,sans-serif;color:var(--muted);max-width:760px;margin:0 auto 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.chip{flex:none;scroll-snap-align:start;background:#fff;color:var(--ink);border:2px solid var(--blue);border-radius:999px;padding:8px 16px;min-height:46px;font-size:18px;font-weight:700;white-space:nowrap}
+.chip.armed{background:var(--sel);border-color:#e0a800}
+.bank.hide{display:none}
+</style>
+<div class="bank" id="bank"><div class="t" id="bankT"></div><div class="chips" id="chips"></div></div>
+
+<script>
+{
+const GROUPS=[
+ {t:"Montagnes et reliefs",items:[
+  ["montagne","élévation naturelle du sol, très importante."],
+  ["pic","montagne élevée au sommet très pointu."],
+  ["crête","ligne des points les plus élevés d'une montagne."],
+  ["col","passage entre deux montagnes."],
+  ["cratère","dépression d'où s'échappent les projections et la lave d'une éruption."],
+  ["plaine","grande étendue plate et de faible altitude."],
+  ["plateau","étendue plate et de plus haute altitude."],
+  ["colline","relief de faible hauteur et de forme arrondie."],
+  ["vallée","dépression allongée, façonnée par un cours d'eau ou un glacier."],
+  ["gorge","vallée étroite et profonde."]]},
+ {t:"Les côtes et la mer",items:[
+  ["côte","bande de terre où le continent est en contact avec l'océan ou la mer."],
+  ["falaise","escarpement qui surplombe la mer."],
+  ["baie","avancée de la mer dans les terres."],
+  ["golfe","avancée de la mer dans les terres, plus grande qu'une baie."],
+  ["île","terre entourée d'eau."],
+  ["archipel","groupe d'îles."],
+  ["presqu'île","portion de terre entourée par la mer de tous les côtés sauf un."],
+  ["péninsule","grande presqu'île."],
+  ["isthme","étroite bande de terre qui relie deux terres et sépare deux mers ou deux océans."],
+  ["détroit","bras de mer resserré entre deux terres."],
+  ["lagune","étendue d'eau salée isolée de la mer par un cordon de sable ou une barrière de corail."],
+  ["cap","pointe de terre qui s'avance dans la mer."]]},
+ {t:"Les cours d'eau",items:[
+  ["source","endroit où un cours d'eau prend naissance, souvent en altitude."],
+  ["torrent","cours d'eau rapide et irrégulier."],
+  ["affluent","cours d'eau qui se jette dans un autre."],
+  ["confluent","endroit où deux cours d'eau se rejoignent."],
+  ["rivière","cours d'eau de moyenne importance qui se jette dans une autre rivière ou dans un fleuve."],
+  ["méandre","courbe dessinée par un cours d'eau."],
+  ["lac","grande étendue d'eau alimentée par un ou plusieurs cours d'eau."],
+  ["fleuve","cours d'eau important qui se jette dans la mer."],
+  ["embouchure","endroit où un fleuve se jette dans la mer."],
+  ["delta","embouchure à bras multiples."],
+  ["estuaire","large embouchure."]]}
+];
+const C="https://commons.wikimedia.org/wiki/";
+/* Réserve de photos : plusieurs photos par relief. Chaque partie en tire 15 jamais vues avant. */
+const POOL={
+ "pic":[["Matterhorn north-west.jpg","Le Cervin (Suisse)"],["0 106 Walliser Alpen - Matterhorn.jpg","Le Cervin vu de Zermatt (Suisse)"],["Summit of the Matterhorn.jpg","Sommet du Cervin (Suisse)"]],
+ "col":[["Galibier.jpg","Col du Galibier (France)"],["Col du Galibier depuis la route côté Hautes-Alpes (septembre 2024).JPG","Col du Galibier (France)"]],
+ "cratère":[["Crater of Mount Bromo, Java, Indonesia, 20220820 0600 9460.jpg","Volcan Bromo (Indonésie)"],["Crater of Mount Bromo.JPG","Volcan Bromo (Indonésie)"],["Crater of Gunung Bromo.jpg","Volcan Bromo (Indonésie)"]],
+ "falaise":[["Falaise d Aval in Etretat.jpg","Étretat (France)"],["Falaises Etretat.jpg","Étretat (France)"],["Falaise d'Etretat depuis la falaise d'Amont - panoramio.jpg","Étretat (France)"]],
+ "île":[["Aerial image of Île-de-Sein (view from the southeast).jpg","Île de Sein (France)"],["Bouvet aerial photo.jpg","Île Bouvet (Atlantique Sud)"],["Avsa island aerial view.jpg","Île d'Avşa (Turquie)"]],
+ "cap":[["00 3608 Blick auf das Cap Fréhel, Frankreich.jpg","Cap Fréhel (France)"],["00 0607 Cap Fréhel - Côte d´Émeraude, Bretagne.jpg","Cap Fréhel (France)"],["Cap Frehel Aerien.jpg","Cap Fréhel vu d'avion (France)"]],
+ "delta":[["Nile River Delta (MODIS 2024-07-23).jpg","Delta du Nil (Égypte), vu de l'espace"],["Nile delta landsat false color.jpg","Delta du Nil (Égypte), image satellite"],["Nile River and delta from orbit.jpg","Le Nil et son delta vus de l'espace"]],
+ "méandre":[["Horseshoe Bend 2022.jpg","Horseshoe Bend (États-Unis)"],["Horseshoe Bend, Arizona.jpg","Horseshoe Bend (États-Unis)"],["Horseshoe Bend 13 February 2023.jpg","Horseshoe Bend (États-Unis)"]],
+ "gorge":[["Verdon Gorge 1.jpg","Gorges du Verdon (France)"],["Les Gorges du Verdon et la Montagne du Robion.jpg","Gorges du Verdon (France)"],["Gorges du Verdon from Hiking Trail 0451.jpg","Gorges du Verdon (France)"]],
+ "plateau":[["Monte Roraima e Tepui Kukenán.jpg","Mont Roraima (Venezuela)"],["Vista Tepuy Roraima.jpg","Mont Roraima (Venezuela)"],["Roraima-Tepui Wand.jpg","Mont Roraima (Venezuela)"]],
+ "plaine":[["Champs de Blé dans la Beauce AO Cl Jean Weber (23456270983).jpg","La Beauce (France)"],["Champ de betteraves dans la plaine d'Alsace, entre Wattwiller et Hartmannswiller, Haut-Rhin.jpg","Plaine d'Alsace (France)"],["Beauce France 1.jpg","Campagne de l'Eure (France)"]],
+ "colline":[["Chocolate Hills Carmen Bohol 2019.jpg","Collines de Chocolat (Philippines)"],["Bohol - Chocolate Hills.jpg","Collines de Chocolat (Philippines)"],["Bohol Chocolate Hills, Philippines.jpg","Collines de Chocolat (Philippines)"]],
+ "lac":[["Panorama - Lac d'Annecy.jpg","Lac d'Annecy (France)"],["Lac d'Annecy.jpg","Lac d'Annecy (France)"],["Lac d'Annecy 20120101 - 19.JPG","Lac d'Annecy en hiver (France)"]],
+ "vallée":[["Yosemite Valley Tunnel View.jpg","Vallée de Yosemite (États-Unis)"],["1 yosemite valley tunnel view 2010.JPG","Vallée de Yosemite (États-Unis)"],["Yosemite Valley - Yosemite National Park CA.jpg","Vallée de Yosemite (États-Unis)"]],
+ "confluent":[["Rhône and Arve Junction.jpg","Le Rhône et l'Arve à Genève (Suisse)"],["Confluence de l'Arve et du Rhône.jpg","Le Rhône et l'Arve à Genève (Suisse)"],["Rhône-Arve.JPG","Le Rhône et l'Arve à Genève (Suisse)"]],
+ "baie":[["Baie du Mont Saint-Michel vue par Sentinel-2.jpg","Baie du Mont-Saint-Michel, image satellite (France)"],["Baie du Mont Saint Michel.JPG","Baie du Mont-Saint-Michel (France)"]],
+ "archipel":[["Archipel des Glénan.jpg","Archipel des Glénan (France)"],["Archipel des Glénans (1).JPG","Archipel des Glénan (France)"]],
+ "lagune":[["BoraBora SEtienne.jpg","Lagon de Bora-Bora (Polynésie française)"],["Boraboraluft gerade.jpg","Lagon de Bora-Bora (Polynésie française)"]],
+ "estuaire":[["2010-10-25 Gironde Estuary.jpg","Estuaire de la Gironde vu d'avion (France)"],["Gironde-polder.jpg","Estuaire de la Gironde vu d'avion (France)"]],
+ "presqu'île":[["Presqu'île de Giens vue du ciel - Tombolo et salins d'Hyères.JPG","Presqu'île de Giens (France)"],["Presquîle de Giens (3221185225).jpg","Presqu'île de Giens (France)"]],
+ "torrent":[["Glacier-Blanc torrent front.jpg","Torrent du Glacier Blanc (France)"]]
+};
+const NPH=15,SEEN="eval-reliefs-vues";
+const loadSeen=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"[]")}catch(e){return[]}};
+const saveSeen=a=>{try{localStorage.setItem(SEEN,JSON.stringify(a))}catch(e){}};
+/* tire 15 reliefs différents, chacun avec une photo jamais montrée */
+function drawRound(){
+ let seen=loadSeen();const last=seen.slice(-NPH);
+ /* d'abord les reliefs qui ont encore des photos jamais vues */
+ const fresh=shuffle(Object.keys(POOL).filter(r=>POOL[r].some(p=>!seen.includes(p[0]))));
+ let round=fresh.slice(0,NPH).map(r=>{const p=shuffle(POOL[r].filter(p=>!seen.includes(p[0])))[0];return[r,p[0],p[1]]});
+ if(round.length<NPH){
+  /* réserve presque épuisée : on complète sans reprendre la partie précédente, puis on remet le compteur à zéro */
+  const rest=shuffle(Object.keys(POOL).filter(r=>!round.some(x=>x[0]===r)&&POOL[r].some(p=>!last.includes(p[0]))));
+  round=round.concat(rest.slice(0,NPH-round.length).map(r=>{const p=shuffle(POOL[r].filter(p=>!last.includes(p[0])))[0];return[r,p[0],p[1]]}));
+  seen=[];
+ }
+ saveSeen(seen.concat(round.map(p=>p[1])));
+ return round;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fileUrl=(f,w)=>C+"Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_"))+(w?"?width="+w:"");
+
+/* état : chaque trou a un id, une bonne réponse, un groupe de banque */
+const slots={};let active=null,armed=null,finished=false;
+const banks={};
+
+/* mode : évaluation complète, ou partie photos seule (#photos) */
+const PHOTOS_ONLY=location.hash==="#photos";
+const KEY="eval-reliefs-v2";
+let draft=null;try{draft=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(draft&&draft.mode!==(PHOTOS_ONLY?"ph":"all"))draft=null;
+const PHOTOS=draft&&draft.round?draft.round:drawRound();
+if(PHOTOS_ONLY){document.getElementById("p1").remove();
+ document.querySelector("header p").textContent="Évaluation de géographie – CM2 – les paysages (nouvelles photos)"}
+
+/* Partie 1 */
+if(!PHOTOS_ONLY)document.getElementById("groups").innerHTML=GROUPS.map((g,gi)=>{
+ const key="g"+gi;banks[key]={title:"Partie 1 – "+g.t,words:shuffle(g.items.map(x=>x[0]))};
+ return `<div class="group"><h3>${esc(g.t)}</h3>`+shuffle(g.items).map((it,ii)=>{
+  const id=key+"_"+ii;slots[id]={ans:it[0],bank:key,val:null};
+  return `<p class="def"><button class="slot" data-id="${id}" aria-label="Trou à remplir"></button> : ${esc(it[1])}<span class="fix">→ ${esc(cap(it[0]))}</span></p>`}).join("")+`</div>`}).join("");
+
+/* Partie 2 */
+banks.ph={title:"Partie 2 – Les paysages",words:shuffle(PHOTOS.map(p=>p[0]))};
+document.getElementById("grid").innerHTML=shuffle(PHOTOS).map((p,i)=>{
+ const id="ph_"+i;slots[id]={ans:p[0],bank:"ph",val:null};
+ return `<div class="card"><div class="ph"><img loading="lazy" alt="Photo ${i+1}" src="${fileUrl(p[1],800)}"><span class="num">${i+1}</span><span class="err">La photo ne s'affiche pas. Vérifie la connexion Internet puis recharge la page.</span></div>
+ <button class="slot" data-id="${id}" aria-label="Nom du relief, photo ${i+1}"></button><span class="fix">→ ${esc(cap(p[0]))}</span>
+ <span class="credit">${esc(p[2])} – <a href="${C}File:${encodeURIComponent(p[1].replace(/ /g,"_"))}" target="_blank" rel="noopener">photo Wikimedia Commons</a></span></div>`}).join("");
+document.querySelectorAll(".ph img").forEach(im=>im.addEventListener("error",()=>im.parentElement.classList.add("broken")));
+
+const el=id=>document.querySelector(`.slot[data-id="${id}"]`);
+const used=k=>Object.values(slots).filter(s=>s.bank===k&&s.val).map(s=>s.val);
+let curBank=PHOTOS_ONLY?"ph":"g0";
+if(PHOTOS_ONLY){banks.ph.title="Les paysages";document.querySelector("#p2>h2").firstChild.textContent="Les paysages "}
+
+function renderBank(){
+ const b=banks[curBank],u=used(curBank).slice(),left=[];
+ b.words.forEach(w=>{const i=u.indexOf(w);if(i>-1)u.splice(i,1);else left.push(w)});
+ document.getElementById("bankT").textContent=b.title+(left.length?" : touche un mot":" : tous les mots sont placés");
+ document.getElementById("chips").innerHTML=left.map(w=>`<button class="chip${armed===w?" armed":""}" data-w="${esc(w)}">${esc(cap(w))}</button>`).join("");
+}
+function setBank(k){if(k!==curBank){curBank=k;armed=null;renderBank()}}
+function setActive(id){
+ document.querySelectorAll(".slot.active").forEach(s=>s.classList.remove("active"));
+ active=id;if(id){el(id).classList.add("active");setBank(slots[id].bank)}
+}
+function place(id,w){
+ slots[id].val=w;const s=el(id);s.textContent=cap(w);s.classList.add("filled");
+ armed=null;setActive(null);
+ /* passe au trou vide suivant du même groupe */
+ const next=Object.keys(slots).find(k=>slots[k].bank===slots[id].bank&&!slots[k].val);
+ if(next)setActive(next);
+ renderBank();save();
+}
+function clear(id){slots[id].val=null;const s=el(id);s.textContent="";s.classList.remove("filled");setActive(id);renderBank();save()}
+
+document.addEventListener("click",e=>{
+ if(finished)return;
+ const s=e.target.closest(".slot");
+ if(s){const id=s.dataset.id;
+  if(slots[id].val){clear(id);return}
+  if(armed&&slots[id].bank===curBank){place(id,armed);return}
+  setActive(active===id?null:id);renderBank();return}
+ const c=e.target.closest(".chip");
+ if(c){const w=c.dataset.w;
+  if(active){place(active,w);return}
+  armed=armed===w?null:w;renderBank()}
+});
+
+/* la banque suit la partie visible à l'écran */
+const io=new IntersectionObserver(en=>{if(active||finished)return;en.forEach(x=>{if(x.isIntersecting)setBank(x.target.dataset.bank)})},{rootMargin:"-40% 0px -50% 0px"});
+document.querySelectorAll(".group").forEach((g,i)=>{g.dataset.bank="g"+i;io.observe(g)});
+const gridEl=document.getElementById("grid");gridEl.dataset.bank="ph";io.observe(gridEl);
+
+/* sauvegarde du brouillon (si la page est rechargée par erreur) */
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mode:PHOTOS_ONLY?"ph":"all",round:PHOTOS,n:document.getElementById("eleve").value,v:Object.fromEntries(Object.entries(slots).map(([k,s])=>[k,[s.ans,s.val]]))}))}catch(e){}}
+document.getElementById("eleve").addEventListener("input",save);
+/* les trous étant mélangés à chaque chargement, on restaure par bonne réponse */
+try{const d=draft;if(d&&d.v){document.getElementById("eleve").value=d.n||"";
+ const byAns={};Object.values(d.v).forEach(([a,v])=>{if(v)(byAns[a]=byAns[a]||[]).push(v)});
+ Object.entries(slots).forEach(([k,s])=>{const l=byAns[s.ans];if(l&&l.length){s.val=l.shift();const x=el(k);x.textContent=cap(s.val);x.classList.add("filled")}})}}catch(e){}
+save();renderBank();
+
+/* correction */
+const warn=document.getElementById("warn");
+document.getElementById("check").onclick=()=>{
+ const empty=Object.values(slots).filter(s=>!s.val).length;
+ if(empty){document.getElementById("warnTxt").textContent=`Il reste ${empty} trou${empty>1?"s":""} vide${empty>1?"s":""}.`;warn.classList.add("on");warn.scrollIntoView({behavior:"smooth",block:"center"});return}
+ correct()};
+document.getElementById("back").onclick=()=>{warn.classList.remove("on");const k=Object.keys(slots).find(k=>!slots[k].val);if(k){setActive(k);renderBank();el(k).scrollIntoView({behavior:"smooth",block:"center"})}};
+document.getElementById("force").onclick=correct;
+
+function correct(){
+ finished=true;setActive(null);warn.classList.remove("on");
+ let s1=0,n1=0,s2=0,n2=0;
+ Object.entries(slots).forEach(([k,s])=>{const ok=s.val===s.ans,x=el(k);
+  x.classList.remove("filled");x.classList.add(ok?"good":"bad");if(!s.val)x.textContent="—";
+  x.disabled=true;if(ok)x.nextElementSibling.style.display="none";
+  if(s.bank==="ph"){n2++;if(ok)s2++}else{n1++;if(ok)s1++}});
+ document.body.classList.add("done");
+ document.getElementById("bank").classList.add("hide");
+ document.getElementById("finish").style.display="none";
+ if(!PHOTOS_ONLY)document.getElementById("c1").textContent=`${s1} / ${n1}`;
+ document.getElementById("c2").textContent=`${s2} / ${n2}`;
+ const t=s1+s2,n=n1+n2,sur20=Math.round(t/n*40)/2;
+ const name=document.getElementById("eleve").value.trim();
+ const msg=sur20>=16?"Excellent travail !":sur20>=12?"Bon travail, continue comme ça !":sur20>=8?"C'est un bon début, revois les mots en rouge.":"Relis ta leçon et réessaie, tu vas progresser !";
+ const d=new Date();
+ const r=document.getElementById("result");
+ r.innerHTML=`<h2>${name?esc(name)+", ta":"Ta"} note</h2><div class="score">${String(sur20).replace(".",",")} / 20</div>
+ <div class="sub">${PHOTOS_ONLY?"":`<span>Définitions : ${s1} / ${n1}</span>`}<span>Photos : ${s2} / ${n2}</span></div>
+ <p>${msg}</p><p style="font-size:15px;color:var(--muted)">Les erreurs sont en rouge, la bonne réponse est écrite en vert à côté.<br>${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</p>
+ <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+  <button class="big" id="replay">Rejouer les photos avec de nouvelles images</button>
+  <button class="ghost" id="again">Recommencer toute l'évaluation</button></div>`;
+ r.classList.add("on");r.scrollIntoView({behavior:"smooth",block:"start"});
+ try{localStorage.removeItem(KEY)}catch(e){}
+ const go=h=>{try{localStorage.removeItem(KEY)}catch(e){}location.hash=h;location.reload()};
+ document.getElementById("replay").onclick=()=>go("photos");
+ document.getElementById("again").onclick=()=>go("");
+}
+}
+</script>
+</body>
+</html>
