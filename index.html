@@ -62,6 +62,7 @@ header p{margin:8px 0 0;color:var(--muted)}
 .slot.bad{border-color:var(--ko);background:var(--kobg);color:var(--ko);text-decoration:line-through}
 .fix{display:none;margin-left:6px;color:var(--ok);font-weight:700}
 .done .fix{display:inline}
+.cahier{color:var(--muted);font-size:16px}
 </style>
 <section class="part" id="p1">
  <h2>Partie 1 : les définitions <small id="c1"></small></h2>
@@ -129,35 +130,35 @@ header p{margin:8px 0 0;color:var(--muted)}
 {
 const GROUPS=[
  {t:"Montagnes et reliefs",items:[
-  ["montagne","élévation naturelle du sol, très importante."],
+  ["montagne","élévation du sol, naturelle et très importante."],
   ["pic","montagne élevée au sommet très pointu."],
   ["crête","ligne des points les plus élevés d'une montagne."],
   ["col","passage entre deux montagnes."],
-  ["cratère","dépression d'où s'échappent les projections et la lave d'une éruption."],
-  ["plaine","grande étendue plate et de faible altitude."],
-  ["plateau","étendue plate et de plus haute altitude."],
+  ["cratère","dépression d'où s'échappent les projections de lave d'une éruption."],
+  ["plaine","grande étendue plane et de faible altitude."],
+  ["plateau","étendue plane et de plus haute altitude."],
   ["colline","relief de faible hauteur et de forme arrondie."],
   ["vallée","dépression allongée, façonnée par un cours d'eau ou un glacier."],
   ["gorge","vallée étroite et profonde."]]},
  {t:"Les côtes et la mer",items:[
   ["côte","bande de terre où le continent est en contact avec l'océan ou la mer."],
   ["falaise","escarpement qui surplombe la mer."],
-  ["baie","avancée de la mer dans les terres."],
-  ["golfe","avancée de la mer dans les terres, plus grande qu'une baie."],
+  ["baie","avancée de mer dans les terres."],
+  ["golfe","avancée de mer dans les terres, plus grande qu'une baie."],
   ["île","terre entourée d'eau."],
   ["archipel","groupe d'îles."],
   ["presqu'île","portion de terre entourée par la mer de tous les côtés sauf un."],
   ["péninsule","grande presqu'île."],
-  ["isthme","étroite bande de terre qui relie deux terres et sépare deux mers ou deux océans."],
+  ["isthme","étroite bande de terre réunissant deux terres et séparant deux océans ou deux mers."],
   ["détroit","bras de mer resserré entre deux terres."],
-  ["lagune","étendue d'eau salée isolée de la mer par un cordon de sable ou une barrière de corail."],
+  ["lagune","étendue d'eau salée isolée de la mer par un monticule de sable ou une barrière de corail."],
   ["cap","pointe de terre qui s'avance dans la mer."]]},
  {t:"Les cours d'eau",items:[
-  ["source","endroit où un cours d'eau prend naissance, souvent en altitude."],
+  ["source","endroit où un fleuve prend naissance, souvent haut en altitude."],
   ["torrent","cours d'eau rapide et irrégulier."],
-  ["affluent","cours d'eau qui se jette dans un autre."],
+  ["affluent","cours d'eau qui se jette dans un cours d'eau de plus grande importance ou dans un lac.","cours d'eau qui se jette dans un autre."],
   ["confluent","endroit où deux cours d'eau se rejoignent."],
-  ["rivière","cours d'eau de moyenne importance qui se jette dans une autre rivière ou dans un fleuve."],
+  ["rivière","cours d'eau de moyenne ou de faible importance par sa longueur et son débit.","cours d'eau de moyenne importance qui se jette dans une autre rivière ou dans un fleuve."],
   ["méandre","courbe dessinée par un cours d'eau."],
   ["lac","grande étendue d'eau alimentée par un ou plusieurs cours d'eau."],
   ["fleuve","cours d'eau important qui se jette dans la mer."],
@@ -168,29 +169,246 @@ const GROUPS=[
 const C="https://commons.wikimedia.org/wiki/";
 /* Réserve de photos : plusieurs photos par relief. Chaque partie en tire 15 jamais vues avant. */
 const POOL={
- "pic":[["Matterhorn north-west.jpg","Le Cervin (Suisse)"],["0 106 Walliser Alpen - Matterhorn.jpg","Le Cervin vu de Zermatt (Suisse)"],["Summit of the Matterhorn.jpg","Sommet du Cervin (Suisse)"]],
- "col":[["Galibier.jpg","Col du Galibier (France)"],["Col du Galibier depuis la route côté Hautes-Alpes (septembre 2024).JPG","Col du Galibier (France)"]],
- "cratère":[["Crater of Mount Bromo, Java, Indonesia, 20220820 0600 9460.jpg","Volcan Bromo (Indonésie)"],["Crater of Mount Bromo.JPG","Volcan Bromo (Indonésie)"],["Crater of Gunung Bromo.jpg","Volcan Bromo (Indonésie)"]],
- "falaise":[["Falaise d Aval in Etretat.jpg","Étretat (France)"],["Falaises Etretat.jpg","Étretat (France)"],["Falaise d'Etretat depuis la falaise d'Amont - panoramio.jpg","Étretat (France)"]],
- "île":[["Aerial image of Île-de-Sein (view from the southeast).jpg","Île de Sein (France)"],["Bouvet aerial photo.jpg","Île Bouvet (Atlantique Sud)"],["Avsa island aerial view.jpg","Île d'Avşa (Turquie)"]],
- "cap":[["00 3608 Blick auf das Cap Fréhel, Frankreich.jpg","Cap Fréhel (France)"],["00 0607 Cap Fréhel - Côte d´Émeraude, Bretagne.jpg","Cap Fréhel (France)"],["Cap Frehel Aerien.jpg","Cap Fréhel vu d'avion (France)"]],
- "delta":[["Nile River Delta (MODIS 2024-07-23).jpg","Delta du Nil (Égypte), vu de l'espace"],["Nile delta landsat false color.jpg","Delta du Nil (Égypte), image satellite"],["Nile River and delta from orbit.jpg","Le Nil et son delta vus de l'espace"]],
- "méandre":[["Horseshoe Bend 2022.jpg","Horseshoe Bend (États-Unis)"],["Horseshoe Bend, Arizona.jpg","Horseshoe Bend (États-Unis)"],["Horseshoe Bend 13 February 2023.jpg","Horseshoe Bend (États-Unis)"]],
- "gorge":[["Verdon Gorge 1.jpg","Gorges du Verdon (France)"],["Les Gorges du Verdon et la Montagne du Robion.jpg","Gorges du Verdon (France)"],["Gorges du Verdon from Hiking Trail 0451.jpg","Gorges du Verdon (France)"]],
- "plateau":[["Monte Roraima e Tepui Kukenán.jpg","Mont Roraima (Venezuela)"],["Vista Tepuy Roraima.jpg","Mont Roraima (Venezuela)"],["Roraima-Tepui Wand.jpg","Mont Roraima (Venezuela)"]],
- "plaine":[["Champs de Blé dans la Beauce AO Cl Jean Weber (23456270983).jpg","La Beauce (France)"],["Champ de betteraves dans la plaine d'Alsace, entre Wattwiller et Hartmannswiller, Haut-Rhin.jpg","Plaine d'Alsace (France)"],["Beauce France 1.jpg","Campagne de l'Eure (France)"]],
- "colline":[["Chocolate Hills Carmen Bohol 2019.jpg","Collines de Chocolat (Philippines)"],["Bohol - Chocolate Hills.jpg","Collines de Chocolat (Philippines)"],["Bohol Chocolate Hills, Philippines.jpg","Collines de Chocolat (Philippines)"]],
- "lac":[["Panorama - Lac d'Annecy.jpg","Lac d'Annecy (France)"],["Lac d'Annecy.jpg","Lac d'Annecy (France)"],["Lac d'Annecy 20120101 - 19.JPG","Lac d'Annecy en hiver (France)"]],
- "vallée":[["Yosemite Valley Tunnel View.jpg","Vallée de Yosemite (États-Unis)"],["1 yosemite valley tunnel view 2010.JPG","Vallée de Yosemite (États-Unis)"],["Yosemite Valley - Yosemite National Park CA.jpg","Vallée de Yosemite (États-Unis)"]],
- "confluent":[["Rhône and Arve Junction.jpg","Le Rhône et l'Arve à Genève (Suisse)"],["Confluence de l'Arve et du Rhône.jpg","Le Rhône et l'Arve à Genève (Suisse)"],["Rhône-Arve.JPG","Le Rhône et l'Arve à Genève (Suisse)"]],
- "baie":[["Baie du Mont Saint-Michel vue par Sentinel-2.jpg","Baie du Mont-Saint-Michel, image satellite (France)"],["Baie du Mont Saint Michel.JPG","Baie du Mont-Saint-Michel (France)"]],
- "archipel":[["Archipel des Glénan.jpg","Archipel des Glénan (France)"],["Archipel des Glénans (1).JPG","Archipel des Glénan (France)"]],
- "lagune":[["BoraBora SEtienne.jpg","Lagon de Bora-Bora (Polynésie française)"],["Boraboraluft gerade.jpg","Lagon de Bora-Bora (Polynésie française)"]],
- "estuaire":[["2010-10-25 Gironde Estuary.jpg","Estuaire de la Gironde vu d'avion (France)"],["Gironde-polder.jpg","Estuaire de la Gironde vu d'avion (France)"]],
- "presqu'île":[["Presqu'île de Giens vue du ciel - Tombolo et salins d'Hyères.JPG","Presqu'île de Giens (France)"],["Presquîle de Giens (3221185225).jpg","Presqu'île de Giens (France)"]],
- "torrent":[["Glacier-Blanc torrent front.jpg","Torrent du Glacier Blanc (France)"]]
+"pic": [
+[
+"photos/000.jpg",
+"Le Cervin (Suisse)",
+"Matterhorn north-west.jpg"
+],
+[
+"photos/001.jpg",
+"Le Cervin vu de Zermatt (Suisse)",
+"0 106 Walliser Alpen - Matterhorn.jpg"
+],
+[
+"photos/003.jpg",
+"Le Cervin (Suisse)",
+"Matterhorn, March 2019 (01).jpg"
+]
+],
+"col": [
+[
+"photos/004.jpg",
+"Route du col du Galibier (France)",
+"Galibier.jpg"
+]
+],
+"cratère": [
+[
+"photos/007.jpg",
+"Cratère du volcan Bromo (Indonésie)",
+"Crater of Mount Bromo, Java, Indonesia, 20220820 0600 9460.jpg"
+],
+[
+"photos/008.jpg",
+"Cratère du volcan Bromo (Indonésie)",
+"Crater of Mount Bromo.JPG"
+],
+[
+"photos/009.jpg",
+"Cratère du volcan Bromo (Indonésie)",
+"Crater of Gunung Bromo.jpg"
+]
+],
+"falaise": [
+[
+"photos/011.jpg",
+"Falaises d'Étretat (France)",
+"Falaise d Aval in Etretat.jpg"
+],
+[
+"photos/012.jpg",
+"Falaises d'Étretat (France)",
+"Falaises Etretat.jpg"
+]
+],
+"île": [
+[
+"photos/014.jpg",
+"Île de Sein (France)",
+"Aerial image of Île-de-Sein (view from the southeast).jpg"
+],
+[
+"photos/016.jpg",
+"Île d'Avşa (Turquie)",
+"Avsa island aerial view.jpg"
+],
+[
+"photos/017.jpg",
+"Île Dorval (Canada)",
+"Aerial view of Dorval Island.jpg"
+]
+],
+"cap": [
+[
+"photos/019.jpg",
+"Cap Fréhel (France)",
+"00 3608 Blick auf das Cap Fréhel, Frankreich.jpg"
+],
+[
+"photos/020.jpg",
+"Cap Fréhel (France)",
+"00 0607 Cap Fréhel - Côte d´Émeraude, Bretagne.jpg"
+]
+],
+"delta": [
+[
+"photos/022.jpg",
+"Delta du Nil vu de l'espace (Égypte)",
+"Nile River Delta (MODIS 2024-07-23).jpg"
+],
+[
+"photos/024.jpg",
+"Delta du Nil vu de l'espace (Égypte)",
+"Nile River and delta from orbit.jpg"
+]
+],
+"méandre": [
+[
+"photos/026.jpg",
+"Méandre de Horseshoe Bend (États-Unis)",
+"Horseshoe Bend 2022.jpg"
+],
+[
+"photos/027.jpg",
+"Méandre de Horseshoe Bend (États-Unis)",
+"Horseshoe Bend, Arizona.jpg"
+],
+[
+"photos/028.jpg",
+"Méandre de Horseshoe Bend (États-Unis)",
+"Horseshoe Bend 13 February 2023.jpg"
+]
+],
+"gorge": [
+[
+"photos/029.jpg",
+"Gorges du Verdon (France)",
+"Verdon Gorge 1.jpg"
+]
+],
+"plateau": [
+[
+"photos/032.jpg",
+"Mont Roraima (Venezuela)",
+"Monte Roraima e Tepui Kukenán.jpg"
+],
+[
+"photos/033.jpg",
+"Mont Roraima (Venezuela)",
+"Vista Tepuy Roraima.jpg"
+]
+],
+"plaine": [
+[
+"photos/037.jpg",
+"Champ de blé en Beauce (France)",
+"Beauce France 1.jpg"
+]
+],
+"colline": [
+[
+"photos/039.jpg",
+"Collines de Chocolat (Philippines)",
+"Chocolate Hills Carmen Bohol 2019.jpg"
+],
+[
+"photos/040.jpg",
+"Collines de Chocolat (Philippines)",
+"Bohol - Chocolate Hills.jpg"
+],
+[
+"photos/041.jpg",
+"Collines de Chocolat (Philippines)",
+"Bohol Chocolate Hills, Philippines.jpg"
+]
+],
+"lac": [
+[
+"photos/042.jpg",
+"Lac d'Annecy (France)",
+"Panorama - Lac d'Annecy.jpg"
+],
+[
+"photos/043.jpg",
+"Lac d'Annecy (France)",
+"Lac d'Annecy.jpg"
+]
+],
+"vallée": [
+[
+"photos/046.jpg",
+"Vallée de Yosemite (États-Unis)",
+"Yosemite Valley Tunnel View.jpg"
+],
+[
+"photos/047.jpg",
+"Vallée de Yosemite (États-Unis)",
+"1 yosemite valley tunnel view 2010.JPG"
+],
+[
+"photos/048.jpg",
+"Vallée de Yosemite (États-Unis)",
+"Yosemite Valley - Yosemite National Park CA.jpg"
+]
+],
+"confluent": [
+[
+"photos/050.jpg",
+"Le Rhône et l'Arve à Genève (Suisse)",
+"Rhône and Arve Junction.jpg"
+],
+[
+"photos/052.jpg",
+"Le Rhône et l'Arve à Genève (Suisse)",
+"Rhône-Arve.JPG"
+],
+[
+"photos/054.jpg",
+"Le Rhône et l'Arve à Genève (Suisse)",
+"Confluence de l'Arve et du Rhône 2024.jpg"
+]
+],
+"lagune": [
+[
+"photos/062.jpg",
+"Lagon de Bora-Bora (Polynésie française)",
+"BoraBora SEtienne.jpg"
+],
+[
+"photos/063.jpg",
+"Lagon de Bora-Bora (Polynésie française)",
+"Boraboraluft gerade.jpg"
+],
+[
+"photos/064.jpg",
+"Lagon de Bora-Bora (Polynésie française)",
+"Bora-bora from air.jpg"
+]
+],
+"estuaire": [
+[
+"photos/066.jpg",
+"Estuaire de la Gironde vu d'avion (France)",
+"2010-10-25 Gironde Estuary.jpg"
+]
+],
+"presqu'île": [
+[
+"photos/069.jpg",
+"Presqu'île de Giens (France)",
+"Presqu'île de Giens vue du ciel - Tombolo et salins d'Hyères.JPG"
+]
+],
+"torrent": [
+[
+"photos/074.jpg",
+"Torrent des Glaciers (Savoie, France)",
+"Le torrent des glaciers a bourg st maurice - panoramio (1).jpg"
+]
+]
 };
-const NPH=15,SEEN="eval-reliefs-vues";
+const NPH=15,SEEN="eval-reliefs-vues-v3";
 const loadSeen=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"[]")}catch(e){return[]}};
 const saveSeen=a=>{try{localStorage.setItem(SEEN,JSON.stringify(a))}catch(e){}};
 /* tire 15 reliefs différents, chacun avec une photo jamais montrée */
@@ -198,11 +416,11 @@ function drawRound(){
  let seen=loadSeen();const last=seen.slice(-NPH);
  /* d'abord les reliefs qui ont encore des photos jamais vues */
  const fresh=shuffle(Object.keys(POOL).filter(r=>POOL[r].some(p=>!seen.includes(p[0]))));
- let round=fresh.slice(0,NPH).map(r=>{const p=shuffle(POOL[r].filter(p=>!seen.includes(p[0])))[0];return[r,p[0],p[1]]});
+ let round=fresh.slice(0,NPH).map(r=>{const p=shuffle(POOL[r].filter(p=>!seen.includes(p[0])))[0];return[r,p[0],p[1],p[2]]});
  if(round.length<NPH){
   /* réserve presque épuisée : on complète sans reprendre la partie précédente, puis on remet le compteur à zéro */
   const rest=shuffle(Object.keys(POOL).filter(r=>!round.some(x=>x[0]===r)&&POOL[r].some(p=>!last.includes(p[0]))));
-  round=round.concat(rest.slice(0,NPH-round.length).map(r=>{const p=shuffle(POOL[r].filter(p=>!last.includes(p[0])))[0];return[r,p[0],p[1]]}));
+  round=round.concat(rest.slice(0,NPH-round.length).map(r=>{const p=shuffle(POOL[r].filter(p=>!last.includes(p[0])))[0];return[r,p[0],p[1],p[2]]}));
   seen=[];
  }
  saveSeen(seen.concat(round.map(p=>p[1])));
@@ -219,7 +437,7 @@ const banks={};
 
 /* mode : évaluation complète, ou partie photos seule (#photos) */
 const PHOTOS_ONLY=location.hash==="#photos";
-const KEY="eval-reliefs-v2";
+const KEY="eval-reliefs-v3";
 let draft=null;try{draft=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 if(draft&&draft.mode!==(PHOTOS_ONLY?"ph":"all"))draft=null;
 const PHOTOS=draft&&draft.round?draft.round:drawRound();
@@ -231,15 +449,15 @@ if(!PHOTOS_ONLY)document.getElementById("groups").innerHTML=GROUPS.map((g,gi)=>{
  const key="g"+gi;banks[key]={title:"Partie 1 – "+g.t,words:shuffle(g.items.map(x=>x[0]))};
  return `<div class="group"><h3>${esc(g.t)}</h3>`+shuffle(g.items).map((it,ii)=>{
   const id=key+"_"+ii;slots[id]={ans:it[0],bank:key,val:null};
-  return `<p class="def"><button class="slot" data-id="${id}" aria-label="Trou à remplir"></button> : ${esc(it[1])}<span class="fix">→ ${esc(cap(it[0]))}</span></p>`}).join("")+`</div>`}).join("");
+  return `<p class="def"><button class="slot" data-id="${id}" aria-label="Trou à remplir"></button> : ${esc(it[1])}${it[2]?` <span class="cahier">(cahier : ${esc(it[2])})</span>`:""}<span class="fix">→ ${esc(cap(it[0]))}</span></p>`}).join("")+`</div>`}).join("");
 
 /* Partie 2 */
 banks.ph={title:"Partie 2 – Les paysages",words:shuffle(PHOTOS.map(p=>p[0]))};
 document.getElementById("grid").innerHTML=shuffle(PHOTOS).map((p,i)=>{
  const id="ph_"+i;slots[id]={ans:p[0],bank:"ph",val:null};
- return `<div class="card"><div class="ph"><img loading="lazy" alt="Photo ${i+1}" src="${fileUrl(p[1],800)}"><span class="num">${i+1}</span><span class="err">La photo ne s'affiche pas. Vérifie la connexion Internet puis recharge la page.</span></div>
+ return `<div class="card"><div class="ph"><img loading="lazy" alt="Photo ${i+1}" src="${esc(p[1])}"><span class="num">${i+1}</span><span class="err">La photo ne s'affiche pas. Recharge la page.</span></div>
  <button class="slot" data-id="${id}" aria-label="Nom du relief, photo ${i+1}"></button><span class="fix">→ ${esc(cap(p[0]))}</span>
- <span class="credit">${esc(p[2])} – <a href="${C}File:${encodeURIComponent(p[1].replace(/ /g,"_"))}" target="_blank" rel="noopener">photo Wikimedia Commons</a></span></div>`}).join("");
+ <span class="credit">${esc(p[2])} – <a href="${C}File:${encodeURIComponent(p[3].replace(/ /g,"_"))}" target="_blank" rel="noopener">photo Wikimedia Commons</a></span></div>`}).join("");
 document.querySelectorAll(".ph img").forEach(im=>im.addEventListener("error",()=>im.parentElement.classList.add("broken")));
 
 const el=id=>document.querySelector(`.slot[data-id="${id}"]`);
@@ -309,7 +527,7 @@ function correct(){
  let s1=0,n1=0,s2=0,n2=0;
  Object.entries(slots).forEach(([k,s])=>{const ok=s.val===s.ans,x=el(k);
   x.classList.remove("filled");x.classList.add(ok?"good":"bad");if(!s.val)x.textContent="—";
-  x.disabled=true;if(ok)x.nextElementSibling.style.display="none";
+  x.disabled=true;if(ok)x.parentElement.querySelector(".fix").style.display="none";
   if(s.bank==="ph"){n2++;if(ok)s2++}else{n1++;if(ok)s1++}});
  document.body.classList.add("done");
  document.getElementById("bank").classList.add("hide");
