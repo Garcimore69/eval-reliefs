@@ -1,0 +1,19 @@
+name: Télécharger les photos candidates
+on:
+  push:
+    paths: ["tools/candidats.txt", "tools/fetch.py", ".github/workflows/fetch-photos.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add candidats
+          git commit -m "Photos candidates téléchargées" || echo rien
+          git push
